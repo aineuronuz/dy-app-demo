@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f45">
+<title>Де-Юре Авто — демо мини-приложения</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--navy:#0b1f45;--navy2:#163068;--gold:#d6a834;--goldl:#faf1d6;--ink:#0b1730;--muted:#55657f;--line:#e1e6ee;--bg:#f4f7fc;--sky:#e9eff9;--link:#2b5797;--w:440px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:linear-gradient(#ecf4fd,#d6e6f8) fixed}
+body{margin:0;font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit;color:var(--ink)}
+#app{max-width:var(--w);margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative;box-shadow:0 10px 60px rgba(30,50,90,.18)}
+/* шапка, как у мини-приложения в Telegram */
+.hd{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;height:56px;display:flex;align-items:center;padding:0 12px;padding-top:env(safe-area-inset-top);box-sizing:content-box}
+.hd .bk{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;min-width:92px;height:44px}
+.hd .bk svg{width:20px;height:20px}
+.hd .tt{flex:1;text-align:center;line-height:1.15}
+.hd .tt b{display:block;font-size:16px;font-weight:600}
+.hd .tt small{font-size:11.5px;color:#aabad6}
+.hd .tt small i{font-style:normal;background:var(--gold);color:var(--navy);font-weight:700;border-radius:5px;padding:1px 5px;margin-left:4px;font-size:10.5px;letter-spacing:.3px}
+.hd .rt{min-width:92px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main.nv{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* список */
+.brand{background:var(--navy);padding:4px 16px 16px;color:#fff}
+.brand .r1{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand img{height:26px;display:block}
+.brand .ku{text-align:right;font-size:11px;color:#aabad6;line-height:1.2}
+.brand .ku b{display:block;color:var(--gold);font-size:14px}
+.srch{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;height:44px;padding:0 14px}
+.srch svg{width:18px;height:18px;color:#8a96a8;flex:none}
+.srch input{border:0;outline:0;flex:1;font-size:15px;background:none;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:13.5px;font-weight:500}
+.chip.on{background:var(--goldl);border-color:var(--gold);font-weight:600}
+.gh{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 8px}
+.gh b{font-size:17px}
+.gh span{font-size:13px;color:var(--muted)}
+.car{display:flex;gap:12px;background:#fff;margin:0 12px 10px;border-radius:14px;padding:10px;box-shadow:0 1px 3px rgba(20,40,80,.06);transition:transform .12s}
+.car:active{transform:scale(.98)}
+.car img{width:118px;height:88px;border-radius:10px;object-fit:cover;flex:none;background:var(--sky)}
+.car .ci{min-width:0;display:flex;flex-direction:column}
+.car b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car span{font-size:12.5px;color:var(--muted)}
+.car .pr{margin-top:auto;font-size:18px;font-weight:700;color:var(--navy)}
+.car .pr small{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:5px}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+/* нижняя навигация */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--w));background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:11.5px;font-weight:500;color:#8a96a8}
+.nav a.on{color:var(--navy);font-weight:600}
+.nav svg{width:24px;height:24px}
+/* нижние кнопки, как MainButton/SecondaryButton */
+.mb{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--w));background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}
+.mb .note{position:absolute;left:0;right:0;top:-24px;text-align:center;font-size:11.5px;color:var(--muted)}
+.btn{height:50px;border-radius:12px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.main{flex:1;background:var(--navy);color:#fff}
+.btn.sec{padding:0 20px;background:var(--sky);color:var(--navy);font-size:15px}
+.btn.off{opacity:.45}
+/* карточка */
+.gal{position:relative;background:#000}
+.gal .sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal .sc::-webkit-scrollbar{display:none}
+.gal img{flex:none;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:center;display:block}
+.gal .cnt{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:600;border-radius:12px;padding:3px 10px}
+.gal .ar{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+.gal .ar svg{width:18px;height:18px;color:var(--navy)}
+.gal .ar.l{left:10px}.gal .ar.r{right:10px}
+@media (hover:none){.gal .ar{display:none}}
+.cd{background:#fff;border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding:18px 16px 8px}
+.cd h1{font-size:23px;margin:0 0 10px;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--sky);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:500}
+.tot{background:var(--bg);border-radius:14px;padding:14px;margin:16px 0 12px}
+.tot .l{font-size:13px;color:var(--muted);font-weight:500}
+.tot .v{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2}
+.tot .k{font-size:12px;color:var(--muted);margin-bottom:10px}
+.rows div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.rows div span:first-child{color:var(--muted)}
+.rows div span:last-child{font-weight:600;white-space:nowrap}
+.rows.full{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.rows.full div.t{border-top:1px solid var(--line);margin-top:4px;padding-top:7px;font-weight:700}
+.rows.full div.t span{color:var(--ink)!important;font-weight:700}
+.more{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-weight:600;font-size:13.5px;padding:8px 0 0}
+.more svg{width:16px;height:16px;transition:transform .2s}
+.more.op svg{transform:rotate(180deg)}
+.small{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+/* формы */
+.pg{padding:18px 16px}
+.pg h2{font-size:21px;margin:0 0 4px}
+.pg .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.lb{font-size:12.5px;color:var(--muted);font-weight:500;margin:12px 0 6px;display:block}
+.fld{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;height:48px;padding:0 14px}
+.fld input{border:0;outline:0;flex:1;font-size:17px;font-weight:600;background:none;min-width:0}
+.fld span{color:var(--muted);font-weight:500}
+.fld:focus-within{border-color:var(--navy2)}
+.seg{display:flex;background:#e8edf5;border-radius:12px;padding:3px}
+.seg button{flex:1;height:38px;border-radius:9px;font-size:13.5px;font-weight:500}
+.seg button.on{background:var(--navy);color:#fff;font-weight:600}
+.two{display:flex;gap:12px}.two>div{flex:1;min-width:0}
+.res{background:var(--navy);color:#fff;border-radius:14px;padding:14px;margin-top:16px}
+.res .l{font-size:13px;color:#b0bed8}
+.res .top{display:flex;justify-content:space-between;align-items:flex-start}
+.res .top em{font-style:normal;color:var(--gold);font-size:12px;font-weight:600}
+.res .v{font-size:29px;font-weight:700;margin-bottom:8px}
+.res .rows div span:first-child{color:#c3cee2}
+.res .rows.full{border-color:rgba(255,255,255,.18)}
+.res .rows.full div.t{border-color:rgba(255,255,255,.18)}
+.res .rows.full div.t span{color:#fff!important}
+.res .more{color:var(--gold)}
+.res .hint{font-size:12px;color:#b0bed8;margin-top:8px}
+.warn{background:#fff4e0;border:1px solid #f0c674;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px}
+.demo{background:var(--goldl);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.demo svg{width:22px;height:22px;flex:none;color:#a07a12;margin-top:1px}
+.demo b{display:block;font-size:14.5px}
+.demo span{font-size:13px;color:#5c4a17}
+.sum{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin:12px 0 4px}
+.sum img{width:76px;height:57px;border-radius:9px;object-fit:cover;flex:none}
+.sum b{display:block;font-size:14.5px;font-weight:600}
+.sum .p{font-size:17px;font-weight:700;color:var(--navy)}
+.sum .p small{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:5px}
+.cons{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;cursor:pointer}
+.cons .cb{width:24px;height:24px;border-radius:7px;border:2px solid #b5c0d0;flex:none;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cons.on .cb{background:var(--navy);border-color:var(--navy)}
+.cons .cb svg{width:16px;height:16px;color:#fff;opacity:0}
+.cons.on .cb svg{opacity:1}
+.cons b{font-size:14px;display:block;margin-bottom:4px}
+.cons p{margin:0;font-size:12px;color:var(--muted);line-height:1.35}
+.cons a{color:var(--link);font-weight:600;font-size:12.5px;display:inline-block;margin-top:6px}
+.phn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--link);font-weight:600;width:100%}
+.phn svg{width:18px;height:18px}
+.phn.got{justify-content:space-between;padding:0 14px;color:var(--ink)}
+.phn.got em{font-style:normal;font-size:12px;color:var(--muted);font-weight:500}
+/* окно «Поделиться номером?» и тост */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;animation:fi .15s}
+.dlg{background:#fff;border-radius:16px;padding:20px 20px 10px;width:100%;max-width:330px}
+.dlg b{font-size:18px;display:block;margin-bottom:8px}
+.dlg p{margin:0 0 6px;font-size:14px}
+.dlg p.s{font-size:12px;color:var(--muted)}
+.dlg .ac{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.dlg .ac button{color:#3390ec;font-weight:600;padding:10px 12px;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(15,25,45,.92);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:12px;z-index:60;max-width:min(90vw,380px);text-align:center;animation:fi .15s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.done{text-align:center;padding:40px 20px 20px}
+.done .ok{width:76px;height:76px;border-radius:50%;background:#0f9d63;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.done .ok svg{width:40px;height:40px;color:#fff}
+.done h2{font-size:22px;margin:0 0 8px}
+.done p{color:var(--muted);margin:0 0 20px;font-size:14.5px}
+.done .demo{text-align:left}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hd">
+    <button class="bk" id="bk"></button>
+    <div class="tt"><b>Де-Ю&#769;ре А&#769;вто</b><small>мини-приложение<i>ДЕМО</i></small></div>
+    <div class="rt"></div>
+  </header>
+  <main id="v"></main>
+  <div id="bar"></div>
+</div>
+<script>
+const D={"cars":[{"id":1,"t":"Volkswagen Tayron 1.4T","y":2022,"km":87000,"cc":1395,"hp":150,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":null,"ph":8,"total":2052806,"lines":[["Автомобиль в Китае (105 800 ¥ × 12,572)",1330118],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",31631],["Таможенная пошлина (1395 см³ × 1,7 €)",214032],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[1378093,251440,232773,190500],"date":"1 декабря","dd":"01.12.2026"},{"id":2,"t":"Geely Emgrand L 1.4T","y":2022,"km":44400,"cc":1398,"hp":141,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"седан","color":null,"ph":8,"total":1176503,"lines":[["Автомобиль в Китае (38 100 ¥ × 12,572)",478993],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",14609],["Таможенная пошлина (1398 см³ × 1,7 €)",214493],["Таможенный сбор",4924],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[509946,251440,224617,190500],"date":"1 декабря","dd":"01.12.2026"},{"id":3,"t":"Honda Fit 1.5L","y":2022,"km":35800,"cc":1498,"hp":131,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"хэтчбек","color":"белый","ph":8,"total":1508584,"lines":[["Автомобиль в Китае (62 800 ¥ × 12,572)",789522],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",20819],["Таможенная пошлина (1498 см³ × 1,7 €)",229835],["Таможенный сбор",4924],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[826685,251440,239959,190500],"date":"1 декабря","dd":"01.12.2026"},{"id":4,"t":"Roewe i5 1.5L","y":2023,"km":37000,"cc":1495,"hp":129,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"седан","color":null,"ph":8,"total":1190103,"lines":[["Автомобиль в Китае (38 000 ¥ × 12,572)",477736],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",14584],["Таможенная пошлина (1495 см³ × 1,7 €)",229375],["Таможенный сбор",4924],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[508664,251440,239499,190500],"date":"1 декабря","dd":"01.12.2026"},{"id":5,"t":"Volkswagen T-ROC 1.5T","y":2023,"km":30100,"cc":1495,"hp":160,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"белый","ph":8,"total":1841174,"lines":[["Автомобиль в Китае (88 100 ¥ × 12,572)",1107593],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",27181],["Таможенная пошлина (1495 см³ × 1,7 €)",229375],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[1151118,251440,248116,190500],"date":"30 ноября","dd":"30.11.2026"},{"id":6,"t":"Mazda CX-30 2.0L","y":2023,"km":40400,"cc":1998,"hp":158,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"синий","ph":8,"total":2417976,"lines":[["Автомобиль в Китае (113 000 ¥ × 12,572)",1420636],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",33442],["Таможенная пошлина (1998 см³ × 2,7 €)",486873],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[1470422,251440,505614,190500],"date":"30 ноября","dd":"30.11.2026"},{"id":7,"t":"Mercedes-Benz GLA 1.3T","y":2022,"km":53000,"cc":1332,"hp":136,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"белый","ph":8,"total":2851017,"lines":[["Автомобиль в Китае (168 800 ¥ × 12,572)",2122154],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",47472],["Таможенная пошлина (1332 см³ × 1,7 €)",204366],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[2185970,251440,223107,190500],"date":"30 ноября","dd":"30.11.2026"},{"id":8,"t":"Jetta VS7 1.4T","y":2023,"km":65700,"cc":1395,"hp":150,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"белый","ph":8,"total":1441487,"lines":[["Автомобиль в Китае (58 800 ¥ × 12,572)",739234],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",19813],["Таможенная пошлина (1395 см³ × 1,7 €)",214032],["Таможенный сбор",4924],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[775391,251440,224156,190500],"date":"29 ноября","dd":"29.11.2026"},{"id":9,"t":"Chery Omoda 5 1.5T","y":2023,"km":42200,"cc":1498,"hp":156,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"белый","ph":8,"total":1343162,"lines":[["Автомобиль в Китае (49 900 ¥ × 12,572)",627343],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",17576],["Таможенная пошлина (1498 см³ × 1,7 €)",229835],["Таможенный сбор",4924],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[661263,251440,239959,190500],"date":"29 ноября","dd":"29.11.2026"},{"id":10,"t":"Mazda CX-5 2.0L","y":2023,"km":20000,"cc":1998,"hp":155,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"кроссовер","color":"белый","ph":8,"total":2877055,"lines":[["Автомобиль в Китае (148 800 ¥ × 12,572)",1870714],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",42443],["Таможенная пошлина (1998 см³ × 2,7 €)",486873],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[1929501,251440,505614,190500],"date":"29 ноября","dd":"29.11.2026"},{"id":11,"t":"Skoda Octavia 1.4T","y":2023,"km":33000,"cc":1395,"hp":150,"fuel":"Бензин","tr":"автомат","dr":"передний","body":"лифтбек","color":"синий","ph":8,"total":1950219,"lines":[["Автомобиль в Китае (97 800 ¥ × 12,572)",1229542],["Доставка автовозом (20 000 ¥)",251440],["Погрузка и доставка по Китаю (1 300 ¥)",16344],["Комиссия банка ВТБ 2%",29620],["Таможенная пошлина (1395 см³ × 1,7 €)",214032],["Таможенный сбор",13541],["Утилизационный сбор — льготный",5200],["Склад временного хранения",20500],["Оформление: растаможка, СБКТС, ЭПТС",80000],["Подбор автомобиля и сопровождение сделки",90000]],"groups":[1275506,251440,232773,190500],"date":"29 ноября","dd":"29.11.2026"}],"rate":"12,57","date":"01.12.2026","calc":{"vtb":12.572,"cny":12.3651,"eur":90.2519,"deliv":20000,"load":1300,"bank":0.02,"kom":0,"fee":[[200000,1231],[450000,2462],[1200000,4924],[2700000,13541],[4200000,18465],[5500000,21344],[10000000,49240]],"feeTop":73860,"lt3":[[8500,[0.54,2.5]],[16700,[0.48,3.5]],[42300,[0.48,5.5]],[84500,[0.48,7.5]],[169000,[0.48,15.0]]],"lt3Top":[0.48,20.0],"gt3":[[1000,[1.5,3.0]],[1500,[1.7,3.2]],[1800,[2.5,3.5]],[2300,[2.7,4.8]],[3000,[3.0,5.0]]],"gt3Top":[3.6,5.7],"rec":{"electric_sequential":{"less_3":[[58.84,0.17],[73.55,49.56],[95.61,65.88],[117.68,78.0],[139.75,92.4],[161.81,109.68],[183.88,129.96],[205.94,153.96],[228.0,182.4],[250.07,182.4],[272.13,182.4],[294.2,182.4],[316.26,182.4],[338.33,182.4],[367.75,182.4],[null,182.4]],"over_3":[[58.84,0.26],[73.55,82.08],[95.61,95.64],[117.68,111.36],[139.75,129.72],[161.81,151.2],[183.88,176.16],[205.94,205.2],[228.0,239.04],[250.07,239.04],[272.13,239.04],[294.2,239.04],[316.26,239.04],[338.33,239.04],[367.75,239.04],[null,239.04]]},"ice_upto_1000":{"less_3":[[51.48,0.17],[73.55,0.17],[95.61,0.17],[117.68,0.17],[139.75,15.36],[161.81,15.84],[183.88,16.2],[205.94,17.28],[228.0,17.28],[250.07,17.28],[272.13,17.28],[294.2,17.28],[316.26,17.28],[338.33,17.28],[367.75,17.28],[null,17.28]],"over_3":[[51.48,0.26],[73.55,0.26],[95.61,0.26],[117.68,0.26],[139.75,28.44],[161.81,29.28],[183.88,30.12],[205.94,30.12],[228.0,30.12],[250.07,30.12],[272.13,30.12],[294.2,30.12],[316.26,30.12],[338.33,30.12],[367.75,30.12],[null,30.12]]},"ice_1000_2000":{"less_3":[[51.48,0.17],[73.55,0.17],[95.61,0.17],[117.68,0.17],[139.75,45.0],[161.81,47.64],[183.88,50.52],[205.94,57.12],[228.0,64.56],[250.07,72.96],[272.13,83.16],[294.2,94.8],[316.26,108.0],[338.33,123.24],[367.75,140.4],[null,160.08]],"over_3":[[51.48,0.26],[73.55,0.26],[95.61,0.26],[117.68,0.26],[139.75,74.64],[161.81,79.2],[183.88,83.88],[205.94,91.92],[228.0,100.56],[250.07,110.16],[272.13,120.6],[294.2,132.0],[316.26,144.6],[338.33,158.4],[367.75,173.4],[null,189.84]]},"ice_2000_3000":{"less_3":[[51.48,0.17],[73.55,0.17],[95.61,0.17],[117.68,0.17],[139.75,115.34],[161.81,118.2],[183.88,120.12],[205.94,126.0],[228.0,131.04],[250.07,136.32],[272.13,141.72],[294.2,147.48],[316.26,153.36],[338.33,159.48],[367.75,165.84],[null,172.44]],"over_3":[[51.48,0.26],[73.55,0.26],[95.61,0.26],[117.68,0.26],[139.75,172.8],[161.81,175.08],[183.88,177.6],[205.94,183.0],[228.0,188.52],[250.07,193.68],[272.13,199.08],[294.2,204.72],[316.26,210.48],[338.33,216.36],[367.75,222.36],[null,228.6]]},"ice_3000_3500":{"less_3":[[51.48,129.2],[73.55,129.2],[95.61,129.2],[117.68,129.2],[139.75,131.76],[161.81,134.4],[183.88,137.16],[205.94,140.52],[228.0,144.0],[250.07,151.92],[272.13,160.32],[294.2,169.2],[316.26,178.44],[338.33,188.28],[367.75,198.6],[null,209.52]],"over_3":[[51.48,197.81],[73.55,197.81],[95.61,197.81],[117.68,197.81],[139.75,200.04],[161.81,202.2],[183.88,204.36],[205.94,207.24],[228.0,212.4],[250.07,217.8],[272.13,224.28],[294.2,231.0],[316.26,237.96],[338.33,245.04],[367.75,252.48],[null,260.04]]},"ice_over_3500":{"less_3":[[51.48,164.53],[73.55,164.53],[95.61,164.53],[117.68,164.53],[139.75,167.28],[161.81,170.16],[183.88,173.04],[205.94,176.52],[228.0,180.0],[250.07,186.36],[272.13,192.88],[294.2,199.68],[316.26,206.64],[338.33,213.84],[367.75,221.28],[null,229.08]],"over_3":[[51.48,216.29],[73.55,216.29],[95.61,216.29],[117.68,216.29],[139.75,219.48],[161.81,222.84],[183.88,226.2],[205.94,231.36],[228.0,236.64],[250.07,249.6],[272.13,263.4],[294.2,277.92],[316.26,293.16],[338.33,309.36],[367.75,326.4],[null,344.28]]}},"akc":[[90,0],[150,64],[200,613],[300,1004],[400,1711],[500,1771],[null,1829]],"svh":20500,"clr":80000,"svc":90000,"k30":0.45,"u27":"2027-01-01","arr":65,"ekb":{"svh":9248,"svc":80000},"premExp":5500}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const nf=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ');
+const R=n=>nf(n)+' ₽';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  srch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>',
+  ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'
+};
+const CARS=D.cars,byId=Object.fromEntries(CARS.map(c=>[c.id,c]));
+const vol=c=>c.cc?(c.cc/1000).toFixed(1).replace('.',',')+' л':'';
+const specs=c=>[vol(c),c.hp?c.hp+' л.с.':'',c.tr].filter(Boolean).join(' · ');
+const GN=['Китай: машина, погрузка, банк','Доставка автовозом','Таможня: пошлина и сборы','В России: СВХ, оформление, подбор'];
+let st={chip:'all',q:'',listY:0,calc:{y:148800,t:'ice',a:1,cc:1998,p:155,pe:0},kp:{city:'Москва',ok:false,phone:''}};
+
+function toast(t){const o=$('.toast');if(o)o.remove();const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function go(h){location.hash=h}
+function head(kind,parent){const b=$('#bk');
+  if(kind=='close'){b.innerHTML=I.x+'Закрыть';b.onclick=()=>toast('В Telegram эта кнопка закрывает приложение')}
+  else{b.innerHTML=I.back+'Назад';b.onclick=()=>go(parent)}}
+function bar(html){$('#bar').innerHTML=html}
+function rows(L,cls){return `<div class="rows ${cls||''}">`+L.map(([k,v])=>`<div><span>${esc(k)}</span><span>${R(v)}</span></div>`).join('')+'</div>'}
+function groupRows(L){const g=[0,0,0,0];L.forEach(([k,v])=>{g[grp(k)]+=v});return rows(GN.map((n,i)=>[n,g[i]]).filter(x=>x[1]))}
+function grp(k){if(/^(Автомобиль в Китае|Комиссия за покупку|Погрузка|Комиссия банка)/.test(k))return 0;if(/^Доставка автовозом/.test(k))return 1;if(/^(Таможен|Пошлина|Утилиз|Утильсбор|Акциз|НДС)/.test(k))return 2;return 3}
+function moreBlock(L,tot){return `<button class="more" data-more>Все ${L.length} строк расчёта ${I.dn}</button><div hidden data-full>${rows(L.concat([['Итого под ключ',tot]]),'full').replace(/<div><span>Итого под ключ/,'<div class="t"><span>Итого под ключ')}</div>`}
+function bindMore(r){$$('[data-more]',r).forEach(b=>b.onclick=()=>{const f=b.nextElementSibling;f.hidden=!f.hidden;b.classList.toggle('op',!f.hidden)})}
+
+/* ───── 1. Машины из объявлений ───── */
+const CHIPS=[['all','Все'],['p15','до 1,5 млн ₽'],['p2','до 2 млн ₽'],['suv','Кроссоверы'],['sed','Седаны и лифтбеки'],['hb','Хэтчбеки']];
+function fit(c){const q=st.q.trim().toLowerCase();if(q&&!c.t.toLowerCase().includes(q))return false;
+  switch(st.chip){case 'p15':return c.total<=1500000;case 'p2':return c.total<=2000000;case 'suv':return c.body=='кроссовер'||c.body=='внедорожник';
+    case 'sed':return c.body=='седан'||c.body=='лифтбек';case 'hb':return c.body=='хэтчбек';}return true}
+function plural(n){const a=n%10,b=n%100;return n+' '+(a==1&&b!=11?'машина':a>=2&&a<=4&&(b<10||b>=20)?'машины':'машин')}
+function list(){head('close');const v=$('#v');v.className='nv';
+  v.innerHTML=`<div class="brand"><div class="r1"><img src="logo.webp" alt="Де-Юре Авто"><div class="ku">курс ¥ на ${D.date.slice(0,5)}<b>${D.rate} ₽</b></div></div>
+    <label class="srch">${I.srch}<input id="q" type="search" placeholder="Марка или модель" value="${esc(st.q)}" autocomplete="off"></label></div>
+    <div class="chips">${CHIPS.map(([k,t])=>`<button class="chip${st.chip==k?' on':''}" data-c="${k}">${t}</button>`).join('')}</div><div id="ls"></div>`;
+  const draw=()=>{const by={};CARS.filter(fit).forEach(c=>(by[c.date]=by[c.date]||[]).push(c));const ks=Object.keys(by);
+    $('#ls').innerHTML=ks.length?ks.map(d=>`<div class="gh"><b>Новые за ${d}</b><span>${plural(by[d].length)}</span></div>`+by[d].map(c=>
+      `<a class="car" href="#/car/${c.id}"><img src="img/${c.id}/t.webp" alt="" loading="lazy"><div class="ci"><b>${esc(c.t)}</b><span>${c.y} · ${nf(c.km)} км</span><span>${specs(c)}</span><div class="pr">${R(c.total)}<small>под ключ</small></div></div></a>`).join('')).join('')
+      :'<div class="empty">Таких машин в объявлениях за эти дни нет.<br>Мы подберём под заказ — нажмите «Калькулятор».</div>'};
+  draw();
+  $('#q').oninput=e=>{st.q=e.target.value;draw()};
+  $$('.chip').forEach(b=>b.onclick=()=>{st.chip=b.dataset.c;$$('.chip').forEach(x=>x.classList.toggle('on',x==b));draw()});
+  bar(`<nav class="nav"><a href="#/" class="on">${I.car}Машины</a><a href="#/calc">${I.calc}Калькулятор</a><a href="https://de-yure-avto.ru/kontakty/" target="_blank" rel="noopener">${I.chat}Связаться</a></nav>`);
+  requestAnimationFrame(()=>scrollTo(0,st.listY));
+}
+
+/* ───── 2. Карточка машины ───── */
+function card(id){const c=byId[id];if(!c)return go('#/');head('back','#/');const v=$('#v');v.className='';
+  const tags=[c.y,nf(c.km)+' км',vol(c),c.hp?c.hp+' л.с.':'',c.tr,c.dr?c.dr+' привод':'',c.fuel&&c.fuel!='Бензин'?c.fuel:'',c.color].filter(Boolean);
+  const imgs=Array.from({length:c.ph},(_,i)=>`<img src="img/${c.id}/${i+1}.webp" alt="" ${i?'loading="lazy"':''}>`).join('');
+  v.innerHTML=`<div class="gal"><div class="sc">${imgs}</div><div class="cnt">1 / ${c.ph}</div><button class="ar l">${I.l}</button><button class="ar r">${I.r}</button></div>
+    <div class="cd"><h1>${esc(c.t)}</h1><div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="tot"><div class="l">Итого под ключ</div><div class="v">${R(c.total)}</div><div class="k">по курсу юаня ${D.rate} ₽ на ${D.date}</div>
+    ${groupRows(c.lines)}${moreBlock(c.lines,c.total)}</div>
+    <p class="small">Объявления в Китае живут недолго. Если эту машину уже продали, найдём такую же: год, пробег и цена будут близки.</p>
+    <p class="small">Доставка автовозом, растаможка, СБКТС и ЭПТС уже в цене.</p></div>`;
+  const sc=$('.sc',v),cnt=$('.cnt',v);
+  sc.addEventListener('scroll',()=>{cnt.textContent=(Math.round(sc.scrollLeft/sc.clientWidth)+1)+' / '+c.ph},{passive:true});
+  $('.ar.l',v).onclick=()=>sc.scrollBy({left:-sc.clientWidth,behavior:'smooth'});
+  $('.ar.r',v).onclick=()=>sc.scrollBy({left:sc.clientWidth,behavior:'smooth'});
+  bindMore(v);
+  bar(`<div class="mb"><div class="note">Объявление в Китае от ${c.dd}</div><button class="btn sec" id="sim">Похожие</button><button class="btn main" id="kp">Получить КП</button></div>`);
+  $('#sim').onclick=()=>{st.chip=c.body=='кроссовер'?'suv':c.body=='хэтчбек'?'hb':'sed';st.q='';st.listY=0;go('#/')};
+  $('#kp').onclick=()=>go('#/kp/'+c.id);
+  scrollTo(0,0);
+}
+
+/* ───── 3. Калькулятор (тот же расчёт, что на сайте) ───── */
+function calcRun(v){const d=D.calc;
+  const step=(t,x,top)=>{for(const[k,z]of t)if(x<=k)return z;return top};
+  const coef=(t,kw)=>{for(const[m,c]of t)if(m==null||kw<=m)return c;return t[t.length-1][1]};
+  const akc=hp=>{for(const[t,r]of d.akc)if(t==null||hp<=t)return r};
+  const y=+v.y||0,t=v.t,a=+v.a,c=+v.cc||0,el3=t=='ev'||t=='erev',hev=t=='hev',p=+v.p||0,pe=+v.pe||0;
+  const kw=Math.round(p*735.5)/1000,kwe=hev?Math.round(pe*735.5)/1000:0;
+  const ko=d.kom||0,car=Math.round(y*d.vtb),km=Math.round(ko*d.vtb),del=Math.round(d.deliv*d.vtb),ld=Math.round(d.load*d.vtb),bank=Math.round((car+km+del)*d.bank),cv=Math.round((y+ko+d.deliv)*d.cny),late=Date.now()+d.arr*864e5>=Date.parse(d.u27);
+  const fee=step(d.fee,cv,d.feeTop),ak=a==0?'less_3':'over_3',L=[[`Автомобиль в Китае (${nf(y)} ¥)`,car],...(ko?[[`Комиссия за покупку в Китае (${nf(ko)} ¥)`,km]]:[]),[`Доставка автовозом (${nf(d.deliv)} ¥)`,del],['Погрузка и доставка по Китаю',ld],['Комиссия банка ВТБ 2%',bank]];
+  let duty,akz=0,vat=0,rec,hint;
+  if(el3){const kw30=kw*d.k30,hp30=Math.round(kw30*1.35962);duty=Math.round(cv*.15);akz=hp30*akc(hp30);vat=Math.round((cv+duty+akz)*.22);
+    rec=20000*coef(d.rec.electric_sequential[ak],kw30);L.push(['Пошлина 15%',duty]);if(akz)L.push([`Акциз (${hp30} л.с.)`,akz]);L.push(['НДС 22%',vat]);
+    hint=`Сбор и акциз — по 30-минутной мощности: ≈${Math.round(kw30)} кВт (${hp30} л.с.), 45% от максимальной. Точную берём из документов машины.`}
+  else{if(a==0){const[pc,ec]=step(d.lt3,cv/d.eur,d.lt3Top);duty=Math.round(Math.max(cv*pc,ec*c*d.eur))}else{duty=Math.round(c*step(d.gt3,c,d.gt3Top)[a==1?0:1]*d.eur)}
+    const tk=c<=1000?'ice_upto_1000':c<=2000?'ice_1000_2000':c<=3000?'ice_2000_3000':c<=3500?'ice_3000_3500':'ice_over_3500';
+    const kr=hev?Math.round((kw+kwe*d.k30)*100)/100:kw;rec=20000*coef(d.rec[tk][ak],kr);L.push(['Пошлина',duty]);
+    hint=hev?`Утильсбор у гибрида — по мощности ДВС вместе с 30-минутной мощностью электромоторов: ≈${Math.round(kr)} кВт.`:'Льготный утильсбор — до 160 л.с. и объёма до 3 л.'}
+  const pref=rec<=5200,y27=!pref&&late;rec=Math.round(y27?rec*1.1:rec);
+  L.push(['Таможенный сбор',fee],['Утильсбор'+(pref?' — льготный':y27?' — полный, ставка 2027 года':' — полный'),rec],['Склад временного хранения',d.svh],['Оформление: растаможка, СБКТС, ЭПТС',d.clr],['Подбор и сопровождение сделки',d.svc]);
+  const ok=y>=1000&&p>0&&(el3||c>=600),tot=L.reduce((s,x)=>s+x[1],0);
+  return {ok,tot,L,hint,pref,rec,el3,hev}}
+function calc(){head('back','#/');const v=$('#v');v.className='';const s=st.calc;
+  const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([val,t])=>`<button data-v="${val}" class="${String(s[k])==String(val)?'on':''}">${t}</button>`).join('')}</div>`;
+  v.innerHTML=`<div class="pg"><h2>Калькулятор под ключ</h2><p class="sub">Доставка автовозом ${nf(D.calc.deliv)} ¥ и погрузка уже внутри</p>
+    <label class="lb">Цена машины в Китае, ¥</label><div class="fld"><input id="cy" inputmode="numeric" value="${nf(s.y)}"><span>¥</span></div>
+    <label class="lb">Двигатель</label>${seg('t',[['ice','Бензин'],['hev','Гибрид'],['ev','Электро'],['erev','EREV']])}
+    <label class="lb">Возраст на день ввоза</label>${seg('a',[[0,'До 3 лет'],[1,'3–5 лет'],[2,'Старше 5']])}
+    <div class="two"><div id="wcc"><label class="lb">Объём, см³</label><div class="fld"><input id="ccc" inputmode="numeric" value="${s.cc}"></div></div>
+    <div><label class="lb" id="lp">Мощность, л.с.</label><div class="fld"><input id="cp" inputmode="numeric" value="${s.p}"></div></div></div>
+    <div id="wpe" hidden><label class="lb">Мощность электромоторов, л.с.</label><div class="fld"><input id="cpe" inputmode="numeric" value="${s.pe||''}"></div></div>
+    <div class="res" id="res"></div><div id="cw"></div></div>`;
+  const num=e=>+(e.value.replace(/\D/g,''))||0;
+  const upd=()=>{s.y=num($('#cy'));s.cc=num($('#ccc'));s.p=num($('#cp'));s.pe=num($('#cpe'));const r=calcRun(s);
+    $('#wcc').style.display=r.el3?'none':'';$('#wpe').hidden=!r.hev;$('#lp').textContent=r.el3?'Макс. мощность, л.с.':r.hev?'Мощность ДВС, л.с.':'Мощность, л.с.';
+    $('#res').innerHTML=r.ok?`<div class="top"><div class="l">Итого под ключ</div><em>курс ${D.rate} ₽</em></div><div class="v">${R(r.tot)}</div>${groupRows(r.L)}${moreBlock(r.L,r.tot)}<div class="hint">${esc(r.hint)}</div>`
+      :'<div class="l">Итого под ключ</div><div class="v">—</div><div class="hint">Укажите цену от 1 000 ¥, объём и мощность.</div>';
+    $('#cw').innerHTML=r.ok&&!r.pref?`<div class="warn">Полный утильсбор — ${R(r.rec)}. Подберём похожую машину с льготным сбором 3 400–5 200 ₽. Напишите нам.</div>`:'';
+    bindMore($('#res'));st.calcRes=r.ok?r:null;$('#kpc').classList.toggle('off',!r.ok)};
+  $$('.seg',v).forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{s[g.dataset.k]=g.dataset.k=='a'?+b.dataset.v:b.dataset.v;$$('button',g).forEach(x=>x.classList.toggle('on',x==b));upd()}));
+  $('#cy').oninput=e=>{const n=num(e.target);e.target.value=n?nf(n):'';upd()};
+  ['#ccc','#cp','#cpe'].forEach(k=>$(k).oninput=upd);
+  bar(`<div class="mb"><button class="btn sec" id="pick">Подобрать</button><button class="btn main" id="kpc">КП по расчёту</button></div>`);
+  $('#pick').onclick=()=>{st.chip='all';st.q='';st.listY=0;go('#/')};
+  $('#kpc').onclick=()=>st.calcRes?go('#/kp/calc'):toast('Заполните цену, объём и мощность');
+  upd();scrollTo(0,0);
+}
+
+/* ───── 4. Заявка «Получить КП» (демо: никуда не уходит) ───── */
+function kp(id){const fromCalc=id=='calc',c=byId[id];if(!fromCalc&&!c)return go('#/');if(fromCalc&&!st.calcRes)return go('#/calc');
+  head('back',fromCalc?'#/calc':'#/car/'+id);const v=$('#v');v.className='';const k=st.kp;
+  const TN={ice:'бензин',hev:'гибрид',ev:'электро',erev:'EREV'},AN=['до 3 лет','3–5 лет','старше 5 лет'];
+  const sum=fromCalc?`<div class="sum"><div><b>Расчёт калькулятора</b><span class="small">${nf(st.calc.y)} ¥ · ${TN[st.calc.t]} · ${AN[st.calc.a]}</span><div class="p">${R(st.calcRes.tot)}<small>под ключ</small></div></div></div>`
+    :`<div class="sum"><img src="img/${c.id}/t.webp" alt=""><div><b>${esc(c.t)}, ${c.y}</b><div class="p">${R(c.total)}<small>под ключ</small></div></div></div>`;
+  v.innerHTML=`<div class="pg"><div class="demo">${I.info}<div><b>Это демо — пример экрана</b><span>Заявка никуда не отправляется: ни Юрию, ни в бот. Можно смело нажимать.</span></div></div>
+    <h2>Заявка на КП</h2>${sum}
+    <label class="lb">Город получения</label><div class="fld"><input id="city" value="${esc(k.city)}"></div>
+    <div class="cons${k.ok?' on':''}" id="cons"><div class="cb">${I.ok}</div><div><b>Согласен на обработку персональных данных</b>
+      <p>Оператор — ИП Золотарев Ю. Н., ИНН 183474446770. Телефон, город и выбранная машина — чтобы прислать КП и связаться с вами. До отзыва, не дольше 3 лет.</p>
+      <a href="https://de-yure-avto.ru/politika/" target="_blank" rel="noopener">Политика обработки данных</a></div></div>
+    <label class="lb">Телефон</label><button class="phn${k.phone?' got':''}" id="phn">${k.phone?`<span>${k.phone}</span><em>пример номера</em>`:I.ph+'Взять номер из Telegram'}</button></div>`;
+  $('#city').oninput=e=>k.city=e.target.value;
+  $('#cons').onclick=e=>{if(e.target.closest('a'))return;k.ok=!k.ok;$('#cons').classList.toggle('on',k.ok);ready()};
+  $('#phn').onclick=()=>{if(k.phone)return;const o=document.createElement('div');o.className='ov';
+    o.innerHTML=`<div class="dlg"><b>Поделиться номером?</b><p>Де-Ю&#769;ре А&#769;вто получит ваш номер телефона из Telegram.</p><p class="s">В демо подставится пример номера, ваш настоящий номер никто не получит.</p><div class="ac"><button data-n>Отмена</button><button data-y>Поделиться</button></div></div>`;
+    document.body.append(o);o.onclick=e=>{if(e.target==o||e.target.dataset.n!==undefined)o.remove();if(e.target.dataset.y!==undefined){o.remove();k.phone='+7 900 123-45-67';kp(id)}}};
+  bar(`<div class="mb"><button class="btn main" id="send">Отправить заявку</button></div>`);
+  const ready=()=>$('#send').classList.toggle('off',!(k.ok&&k.phone));ready();
+  $('#send').onclick=()=>{if(!k.ok)return toast('Отметьте согласие на обработку данных');if(!k.phone)return toast('Нажмите «Взять номер из Telegram»');go('#/done')};
+}
+function done(){head('close');const v=$('#v');v.className='';
+  v.innerHTML=`<div class="done"><div class="ok">${I.ok}</div><h2>Заявка принята</h2><p>Так клиент видит экран после отправки. КП придёт ему в чат с ботом «Де-Ю&#769;ре А&#769;вто».</p>
+    <div class="demo">${I.info}<div><b>Это демо</b><span>Заявка никуда не ушла. В настоящем приложении она придёт Юрию тем же ботом, что и сейчас, а ответ клиент получит в чат с ботом.</span></div></div></div>`;
+  bar(`<div class="mb"><button class="btn main" id="home">К машинам</button></div>`);
+  $('#home').onclick=()=>{st.kp.ok=false;st.kp.phone='';st.listY=0;go('#/')};scrollTo(0,0)}
+
+let cur='';
+function route(){const h=location.hash.replace(/^#\/?/,'');
+  if(cur==='list')st.listY=scrollY;
+  const [p,a]=h.split('/');cur=p||'list';
+  if(p=='car')card(+a);else if(p=='calc')calc();else if(p=='kp')kp(a=='calc'?'calc':+a);else if(p=='done')done();else{cur='list';list()}}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
