@@ -149,8 +149,8 @@ main.tall{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .dlg b{font-size:18px;display:block;margin-bottom:8px}
 .dlg p{margin:0 0 6px;font-size:14px}
 .dlg p.s{font-size:12px;color:var(--muted)}
-.dlg .ac{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-.dlg .ac button{color:#3390ec;font-weight:600;padding:10px 12px;border-radius:8px}
+.dlg .acts{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.dlg .acts button{color:#3390ec;font-weight:600;padding:10px 12px;border-radius:8px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(15,25,45,.92);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:12px;z-index:60;max-width:min(90vw,380px);text-align:center;animation:fi .15s}
 @keyframes fi{from{opacity:0}to{opacity:1}}
 .done{text-align:center;padding:40px 20px 20px}
@@ -315,7 +315,7 @@ function kp(id){const fromCalc=id=='calc',c=byId[id];if(!fromCalc&&!c)return go(
   $('#city').oninput=e=>k.city=e.target.value;
   $('#cons').onclick=e=>{if(e.target.closest('a'))return;k.ok=!k.ok;$('#cons').classList.toggle('on',k.ok);ready()};
   $('#phn').onclick=()=>{if(k.phone)return;const o=document.createElement('div');o.className='ov';
-    o.innerHTML=`<div class="dlg"><b>Поделиться номером?</b><p>Де-<span class="ac">Ю</span>ре <span class="ac">А</span>вто получит ваш номер телефона из Telegram.</p><p class="s">В демо подставится пример номера, ваш настоящий номер никто не получит.</p><div class="ac"><button data-n>Отмена</button><button data-y>Поделиться</button></div></div>`;
+    o.innerHTML=`<div class="dlg"><b>Поделиться номером?</b><p>Де-<span class="ac">Ю</span>ре <span class="ac">А</span>вто получит ваш номер телефона из Telegram.</p><p class="s">В демо подставится пример номера, ваш настоящий номер никто не получит.</p><div class="acts"><button data-n>Отмена</button><button data-y>Поделиться</button></div></div>`;
     document.body.append(o);o.onclick=e=>{if(e.target==o||e.target.dataset.n!==undefined)o.remove();if(e.target.dataset.y!==undefined){o.remove();k.phone='+7 900 123-45-67';showPh();ready()}}};
   bar(`<div class="mb"><button class="btn main" id="send">Отправить заявку</button></div>`);
   var ready=()=>$('#send').classList.toggle('off',!(k.ok&&k.phone));ready();
